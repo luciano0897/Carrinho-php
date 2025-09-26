@@ -40,7 +40,11 @@ foreach ($items as $key => $value){
             if(isset($_SESSION['carrinho'][$idProduto])){
                 $_SESSION['carrinho'][$idProduto]['quantidade']++;
             }else{
-                $_SESSION['carrinho'][$idProduto] = array('quantidade' =>1,'nome' =>$items[$idProduto]['nome'],'preco'=>$items[$idProduto]['preco']);
+                $_SESSION['carrinho'][$idProduto] = array(
+                    'quantidade' =>1,
+                    'nome' =>$items[$idProduto]['nome'],
+                    'preco'=>$items[$idProduto]['preco']
+                    );
             }
             echo '<script>alert("O item foi adicionador ao carrinho!"); </script>';
 
@@ -60,9 +64,11 @@ foreach ($_SESSION['carrinho'] as $key => $value){
    //quantidade
    //preco
    $subtotal =$value['quantidade']*$value['preco'];
-   $total + $total = $subtotal; 
+   $total = $total + $subtotal; 
   
-   echo '<p>Nome: '.$value['nome'].' | Quantidade: '.$value['quantidade'].' | Preço: '.$subtotal.'</p>';
+   echo '<p>Nome: '.$value['nome'].
+   ' | Quantidade: '.$value['quantidade'].
+   ' | Preço: '.$subtotal.'</p>';
    
 }
     echo '<h3>Valor total do carrinho: R$ '.$total.'</h3>'; 
