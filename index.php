@@ -14,10 +14,10 @@
     <h2 class="title">Carrinho com PHP</h2>
     <div class="carrinho-container">
     <?php
-$items = array(['nome' => 'Curso1','imagem' =>'imagem/arthur.jpg','preco' =>'200'],
-['nome' => 'Curso2','imagem'=> 'imagem/inimigo.png','preco' =>'100'],
-['nome' => 'Curso3','imagem'=> 'imagem/inimigoPL.gif','preco' =>'100'],
-['nome' => 'Curso4','imagem'=> 'imagem/velhaMulher.png','preco' =>'400']);
+$items = array(['nome' => 'Curso1','imagem' =>'imagem/arthur.jpg','preco' => 200.00],
+['nome' => 'Curso2','imagem'=> 'imagem/inimigo.png','preco' => 100.00],
+['nome' => 'Curso3','imagem'=> 'imagem/inimigoPL.gif','preco' => 100.00],
+['nome' => 'Curso4','imagem'=> 'imagem/velhaMulher.png','preco' => 400.00]);
 
 foreach ($items as $key => $value){
     ?>
@@ -25,7 +25,8 @@ foreach ($items as $key => $value){
     <div class="produto">
         <img src="<?php echo $value['imagem'] ?>"/>
         <a href="?adicionar=<?php echo $key ?>">Adicionar ao carrinho</a>
-       
+       <a href="?limpar=1"> Limpar carrinho</a>
+     
     </div>
   
     <?php
@@ -33,6 +34,11 @@ foreach ($items as $key => $value){
 ?> 
 </div>
   <?php 
+  if(isset($_GET['limpar'])){
+    unset($_SESSION['carrinho']); //limpa a sessão do carrinho
+    header('Location: ' .strtok($_SERVER["REQUEST_URI"], '?')); //recarrega apágina sem parametros
+  exit;
+  }
   if(isset($_GET['adicionar'])){
         //vamos adicionar ao carrinho
         $idProduto = (int) $_GET['adicionar'];
@@ -46,7 +52,8 @@ foreach ($items as $key => $value){
                     'preco'=>$items[$idProduto]['preco']
                     );
             }
-            echo '<script>alert("O item foi adicionador ao carrinho!"); </script>';
+            header('Location: ' .strtok($_SERVER["REQUEST_URI"], '?'));
+            exit;
 
         }else{
             die('Você não pode adicionar um item que nao existe.');
@@ -55,9 +62,20 @@ foreach ($items as $key => $value){
 ?>
 
 <h2 class="title">carrinho</h2>
+<div class="carrinho-container">
+    <?php foreach ($items as $key => $value): ?>
+    <div class="produto">
+        <img src="<?php echo htmlspecialchars($value['imagem']); ?>" alt="<?php echo htmlspecialchars($value['nome']);?>" width="120"/>
+        <div><?php echo htmlspecialchars($value['nome']); ?> - R$ <?php echo number_format($value['preco'],2,',','.'); ?></div>
+        <a href="?adicionar=<?php echo $key; ?>">Adicionar ao carrinho</a>
+    </div>
+<?php endforeach; ?>
+</div>
 
 <?php
-
+if(empty($_SESSION['carrinho'])){
+    echo '<p>O carrinho está vazio.</p>';
+}else{
 $total = 0;
 foreach ($_SESSION['carrinho'] as $key => $value){
    //nome do produto
@@ -66,12 +84,13 @@ foreach ($_SESSION['carrinho'] as $key => $value){
    $subtotal =$value['quantidade']*$value['preco'];
    $total = $total + $subtotal; 
   
-   echo '<p>Nome: '.$value['nome'].
-   ' | Quantidade: '.$value['quantidade'].
-   ' | Preço: '.$subtotal.'</p>';
+   echo '<p>Nome: '. htmlspecialchars($value['nome']).
+   ' | Quantidade: '.(int)$value['quantidade'].
+   ' | Preço: '.number_format($subtotal, 2, ',', '.').'</p>';
    
 }
-    echo '<h3>Valor total do carrinho: R$ '.$total.'</h3>'; 
+    echo '<h3>Valor total do carrinho: R$ '.number_format($total, 2, ',', '.').'</h3>'; 
+}
 ?>
 </body>
 </html>
